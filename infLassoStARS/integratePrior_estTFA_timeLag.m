@@ -118,8 +118,19 @@ if mergedTFsExist
             keepMergedTFs = [keepMergedTFs; mind];
         end
     end
-    if length(keepMergedTFs) % add merged potential regulators to our list       
-        potRegs = union(potRegs,{mergedTFs{keepMergedTFs}});
+    if length(keepMergedTFs) % add merged potential regulators to our list
+        % Old: added the merged placeholder but never removed its individual
+        % constituent TFs from potRegs. When a constituent TF was ALSO already
+        % an independent predictor, both the placeholder and the individual
+        % TF survived side by side, reintroducing exactly the redundancy that
+        % merging was meant to prevent in the LASSO fit.
+        % potRegs = union(potRegs,{mergedTFs{keepMergedTFs}});
+        allMergedIndividuals = {};
+        for kmind = 1:length(keepMergedTFs)
+            currSet = strsplit(individualTFs{keepMergedTFs(kmind)}, ', ');
+            allMergedIndividuals = [allMergedIndividuals, currSet];
+        end
+        potRegs = setdiff(union(potRegs, {mergedTFs{keepMergedTFs}}), allMergedIndividuals);
         priorFile = mergedFile;
         % regulator list and target genes
         fid = fopen(priorFile,'r');

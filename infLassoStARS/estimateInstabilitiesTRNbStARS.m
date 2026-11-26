@@ -90,7 +90,18 @@ if tfaOpt
     pTargs = pTargsNoTfa;
     priorMatrix = priorMatrixNoTfa;
 end
-[uniNoPriorRegs,uniNoPriorRegInds] = setdiff(potRegs_mRNA,pRegs);
+% TFs already covered by a merged placeholder in pRegs shouldn't also get
+% an independent no-prior/mRNA-fallback column -- they have real prior
+% support, just represented under the group's compound name.
+excludeRegs = pRegs;
+if mergedTFsExist
+    for mind = 1:length(individualTFs)
+        if ismember(mergedTFs{mind}, pRegs)
+            excludeRegs = [excludeRegs, strsplit(individualTFs{mind}, ', ')];
+        end
+    end
+end
+[uniNoPriorRegs,uniNoPriorRegInds] = setdiff(potRegs_mRNA,excludeRegs);
 allPredictors = cellstr(strvcat(strvcat(pRegs),strvcat(uniNoPriorRegs)));
 totPreds = length(allPredictors);
 
@@ -198,9 +209,9 @@ while and(needNewRange,extended < extensionLimit)
     disp(['Extended lambda range ' num2str(extended) ' time(s).'])
 end    
 figInf = [strrep(instabOutMat,'.mat','') '_bStARS'];
-saveas(gcf,figInf,'fig')
+saveas(gcf, figInf, 'fig');
 fp = fillPage(gcf, 'margins', [0 0 0 0], 'papersize', [6 10]);
-print('-painters','-dpdf','-r150',[figInf '.pdf'])
+print('-painters', '-dpdf', '-r150', [figInf '.pdf']);
 disp(figInf)    
 save([figInf '.mat'],...
     'minLambdas', 'maxLambdas', 'instabilitiesLb',...

@@ -69,7 +69,18 @@ if tfaOpt
     pTargs = pTargsNoTfa;
     priorMatrix = priorMatrixNoTfa;
 end
-[uniNoPriorRegs,uniNoPriorRegInds] = setdiff(potRegs_mRNA,pRegs);
+% TFs already covered by a merged placeholder in pRegs shouldn't also get
+% an independent no-prior/mRNA-fallback column -- they have real prior
+% support, just represented under the group's compound name.
+excludeRegs = pRegs;
+if mergedTFsExist
+    for mind = 1:length(individualTFs)
+        if ismember(mergedTFs{mind}, pRegs)
+            excludeRegs = [excludeRegs, strsplit(individualTFs{mind}, ', ')];
+        end
+    end
+end
+[uniNoPriorRegs,uniNoPriorRegInds] = setdiff(potRegs_mRNA,excludeRegs);
 allPredictors = cellstr(strvcat(strvcat(pRegs),strvcat(uniNoPriorRegs)));
 totPreds = length(allPredictors);
 
