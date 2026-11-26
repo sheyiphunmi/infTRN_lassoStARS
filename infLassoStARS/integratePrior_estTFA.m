@@ -79,6 +79,8 @@ noPriorRegsMat = potRegMat_mRNA(expInds,:);
 % Check whether there were degenerate TFs and outputs from e.g.,
 % mergeDegenreatePriorTFs.py exist
 mergedTFsExist = 1;
+mergedTFs = {};
+individualTFs = {};
 try
     mergedFile = strrep(priorFile,'.tsv','_merged.tsv');
     mergedTFs = strrep(priorFile,'.tsv','_mergedTFs.txt');
@@ -102,8 +104,13 @@ if mergedTFsExist
             keepMergedTFs = [keepMergedTFs; mind];
         end
     end
-    if length(keepMergedTFs) % add merged potential regulators to our list       
-        potRegs = union(potRegs,{mergedTFs{keepMergedTFs}});
+    if length(keepMergedTFs) % add merged potential regulators to our list  
+        allMergedIndividuals = {};
+        for kmind = 1:length(keepMergedTFs)
+             currSet = strsplit(individualTFs{keepMergedTFs(kmind)}, ', ');
+             allMergedIndividuals = [allMergedIndividuals, currSet];
+        end
+        potRegs = setdiff(union(potRegs, {mergedTFs{keepMergedTFs}}), allMergedIndividuals);
         priorFile = mergedFile;
         % regulator list and target genes
         fid = fopen(priorFile,'r');
@@ -177,6 +184,9 @@ save(tfaOutMat,...
     'pTargs',...
     'priorMatrix',...
     'noPriorRegs',...
-    'noPriorRegsMat')
+    'noPriorRegsMat', ...
+    'mergedTFsExist',...
+    'mergedTFs',...
+    'individualTFs'))
 disp(tfaOutMat)
 
